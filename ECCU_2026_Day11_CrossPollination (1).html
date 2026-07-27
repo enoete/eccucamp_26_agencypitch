@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cross-Pollination Initiative | ECCU GenAI Camp 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#112240;--coral:#E8573A;--teal:#00C9B1;
+  --gold:#F0A500;--cream:#F5F0E8;--white:#FFFFFF;
+  --gray:#8892A4;--light:#D1D9E6;--purple:#7B5EA7;--green:#2ECC71;
+  --pink:#E91E8C;
+  --fd:'Bebas Neue',sans-serif;
+  --fb:'Inter',sans-serif;
+  --fm:'Space Mono',monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--fb);background:var(--navy);color:var(--cream)}
+.deck{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:flex-start;padding:52px 68px;
+  opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:all}
+.controls{position:fixed;bottom:24px;right:32px;display:flex;gap:10px;z-index:200;align-items:center}
+.btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);
+  color:var(--cream);font-family:var(--fm);font-size:11px;
+  padding:7px 16px;border-radius:5px;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--teal);color:var(--navy);border-color:var(--teal)}
+.ctr{font-family:var(--fm);font-size:11px;color:var(--gray);letter-spacing:1px}
+.prog{position:fixed;bottom:0;left:0;height:3px;background:var(--gold);transition:width .4s;z-index:200}
+.ind{position:fixed;top:18px;right:32px;font-family:var(--fm);font-size:10px;
+  color:var(--gray);letter-spacing:2px;text-transform:uppercase;z-index:200}
+
+/* backgrounds */
+.bg-dark{background:#060E1C}
+.bg-n2{background:var(--navy2)}
+.bg-t{background:linear-gradient(135deg,rgba(0,201,177,.1),rgba(0,201,177,.02))}
+.bg-g{background:linear-gradient(135deg,rgba(240,165,0,.1),rgba(240,165,0,.02))}
+.bg-c{background:linear-gradient(135deg,rgba(232,87,58,.1),rgba(232,87,58,.02))}
+.bg-p{background:linear-gradient(135deg,rgba(123,94,167,.1),rgba(123,94,167,.02))}
+
+/* type */
+.ey{font-family:var(--fm);font-size:10px;letter-spacing:4px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:14px}
+.ey.t{color:var(--teal)}.ey.c{color:var(--coral)}.ey.p{color:var(--purple)}
+.h1{font-family:var(--fd);font-size:clamp(50px,6.5vw,100px);line-height:.86;
+  color:var(--white);margin-bottom:20px}
+.h1 .t{color:var(--teal)}.h1 .c{color:var(--coral)}.h1 .g{color:var(--gold)}
+.h1 .p{color:var(--purple)}
+.body{font-size:clamp(13px,1.5vw,17px);line-height:1.8;color:var(--light);max-width:700px}
+.body strong{color:var(--gold)}
+.quote{font-family:var(--fd);font-size:clamp(26px,3.5vw,52px);
+  line-height:1.05;color:var(--white);max-width:840px;
+  border-left:4px solid var(--gold);padding-left:28px}
+
+/* layout */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px;width:100%;max-width:980px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;width:100%;max-width:1060px}
+
+/* cards */
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:9px;padding:20px 22px}
+.card h3{font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:10px}
+.card p,.card li{font-size:12px;color:var(--light);line-height:1.7}
+.card ul{list-style:none;padding:0}
+.card li{padding:4px 0 4px 14px;position:relative;
+  border-bottom:1px solid rgba(255,255,255,.04)}
+.card li::before{content:'▸';position:absolute;left:0;font-size:9px;top:6px}
+.card li:last-child{border-bottom:none}
+.card.t{border-left:3px solid var(--teal)}.card h3.t{color:var(--teal)}
+.card.c{border-left:3px solid var(--coral)}.card h3.c{color:var(--coral)}
+.card.g{border-left:3px solid var(--gold)}.card h3.g{color:var(--gold)}
+.card.p{border-left:3px solid var(--purple)}.card h3.p{color:var(--purple)}
+.card.gr{border-left:3px solid var(--green)}.card h3.gr{color:var(--green)}
+
+/* pill */
+.pill{display:inline-block;padding:3px 12px;border-radius:20px;
+  font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;margin:2px}
+.pill.t{background:rgba(0,201,177,.15);color:var(--teal);border:1px solid rgba(0,201,177,.3)}
+.pill.c{background:rgba(232,87,58,.15);color:var(--coral);border:1px solid rgba(232,87,58,.3)}
+.pill.g{background:rgba(240,165,0,.15);color:var(--gold);border:1px solid rgba(240,165,0,.3)}
+.pill.p{background:rgba(123,94,167,.15);color:var(--purple);border:1px solid rgba(123,94,167,.3)}
+.pill.gr{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.3)}
+
+/* role cards */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;width:100%}
+.role-card{border-radius:12px;padding:28px 30px}
+.role-card h2{font-family:var(--fd);font-size:36px;margin-bottom:10px}
+.role-card .role-label{font-family:var(--fm);font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:14px;display:block}
+.role-card ul{list-style:none;padding:0}
+.role-card li{font-size:12px;color:var(--light);padding:5px 0 5px 14px;
+  position:relative;border-bottom:1px solid rgba(255,255,255,.05)}
+.role-card li::before{content:'▸';position:absolute;left:0;font-size:9px;top:7px}
+.role-card li:last-child{border-bottom:none}
+.role-l1{background:rgba(0,201,177,.08);border:1px solid rgba(0,201,177,.3)}
+.role-l1 h2{color:var(--teal)}
+.role-l1 .role-label{color:var(--teal)}
+.role-l2{background:rgba(240,165,0,.08);border:1px solid rgba(240,165,0,.3)}
+.role-l2 h2{color:var(--gold)}
+.role-l2 .role-label{color:var(--gold)}
+
+/* phase steps */
+.phases{display:flex;flex-direction:column;gap:8px;max-width:860px;width:100%}
+.phase{display:flex;align-items:flex-start;gap:18px;padding:14px 20px;
+  border-radius:9px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06)}
+.phase-num{font-family:var(--fd);font-size:36px;line-height:1;
+  color:var(--gold);width:44px;flex-shrink:0}
+.phase-body strong{font-size:14px;color:var(--white);display:block;margin-bottom:3px}
+.phase-body span{font-size:12px;color:var(--gray)}
+.phase-time{font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  color:var(--gold);text-transform:uppercase;margin-left:auto;
+  flex-shrink:0;padding-top:4px}
+
+/* discovery questions */
+.q-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:980px;width:100%}
+.q-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+.q-num{font-family:var(--fd);font-size:28px;color:var(--gold);
+  line-height:1;flex-shrink:0;width:32px}
+.q-text{font-size:12px;color:var(--light);line-height:1.6}
+.q-text strong{color:var(--white);display:block;margin-bottom:2px;font-size:11px}
+.q-item.highlight{background:rgba(240,165,0,.07);border-color:rgba(240,165,0,.25)}
+.q-item.highlight .q-num{color:var(--teal)}
+
+/* empathy map */
+.empathy{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  gap:10px;max-width:860px;width:100%;position:relative}
+.emp-quad{border-radius:9px;padding:18px 20px}
+.emp-quad h4{font-family:var(--fm);font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:10px}
+.emp-quad ul{list-style:none;padding:0}
+.emp-quad li{font-size:11px;color:var(--light);padding:3px 0 3px 12px;
+  position:relative}
+.emp-quad li::before{content:'·';position:absolute;left:0;color:var(--gray)}
+.emp-think{background:rgba(0,201,177,.07);border:1px solid rgba(0,201,177,.2)}
+.emp-think h4{color:var(--teal)}
+.emp-feel{background:rgba(232,87,58,.07);border:1px solid rgba(232,87,58,.2)}
+.emp-feel h4{color:var(--coral)}
+.emp-say{background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.2)}
+.emp-say h4{color:var(--gold)}
+.emp-do{background:rgba(123,94,167,.07);border:1px solid rgba(123,94,167,.2)}
+.emp-do h4{color:var(--purple)}
+
+/* deliverable card */
+.deliverable{background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.3);
+  border-radius:12px;padding:24px 28px;max-width:860px;width:100%}
+.deliverable h3{font-family:var(--fd);font-size:32px;color:var(--gold);margin-bottom:6px}
+.deliverable .sub{font-family:var(--fm);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gray);margin-bottom:16px;display:block}
+.del-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.del-item{background:rgba(0,0,0,.3);border-radius:6px;padding:12px 14px}
+.del-item h4{font-family:var(--fm);font-size:9px;letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:6px}
+.del-item p{font-size:11px;color:var(--light);line-height:1.6}
+
+/* url box */
+.url-box{background:#060E1C;border:1px solid rgba(0,201,177,.3);
+  border-radius:8px;padding:14px 20px;font-family:var(--fm);font-size:13px;
+  color:var(--teal);letter-spacing:1px;max-width:560px}
+.url-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gray);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- S1 TITLE -->
+<div class="slide bg-dark active">
+  <div class="ey">Day 11 · 9:30 AM · Cross-Pollination Initiative</div>
+  <div class="h1">THE<br><span class="g">AGENCY</span><br>PITCH</div>
+  <div class="body" style="margin-bottom:24px">
+    Level 1 built the chatbots.<br>
+    Level 2 makes them look like <strong>a million dollars.</strong><br><br>
+    Today we bring both groups together — and give our clients something no other camp has ever delivered.
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pill t">Level 1 — The Product</span>
+    <span class="pill g">Level 2 — The Studio</span>
+    <span class="pill c">Discovery Session</span>
+    <span class="pill p">Demo Video Production</span>
+  </div>
+</div>
+
+<!-- S2 WHY THIS EXISTS -->
+<div class="slide bg-n2">
+  <div class="ey">The Opportunity</div>
+  <div class="h1" style="font-size:clamp(38px,4.5vw,72px)">TWO CAMPS.<br><span class="g">ONE CLIENT.</span><br>ONE PACKAGE.</div>
+  <div class="two" style="max-width:960px">
+    <div>
+      <div class="body" style="margin-bottom:18px">
+        Several clients appear in both Level 1 and Level 2.<br><br>
+        Level 1 built them a <strong>custom AI chatbot.</strong><br>
+        Level 2 is building them a <strong>brand film.</strong><br><br>
+        Right now those are two separate deliverables from two separate groups.<br><br>
+        What if they became <strong>one cohesive package?</strong>
+      </div>
+    </div>
+    <div>
+      <div class="card g" style="margin-bottom:12px">
+        <h3 class="g">What the client gets</h3>
+        <ul>
+          <li>A brand film — 3 minutes, cinematic, client-approved</li>
+          <li>A chatbot demo video — 60–90 seconds, product-focused</li>
+          <li>Both visually consistent, same production quality</li>
+          <li>Delivered together at the premiere</li>
+          <li>One studio. One package. Maximum impact.</li>
+        </ul>
+      </div>
+      <div class="card t">
+        <h3 class="t">What each group gets</h3>
+        <ul>
+          <li>Level 1 — their chatbot professionally showcased</li>
+          <li>Level 2 — a real additional client brief to execute</li>
+          <li>Both — the experience of cross-functional collaboration</li>
+          <li>Everyone — a more impressive portfolio piece</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 THE ROLES -->
+<div class="slide bg-g">
+  <div class="ey g">The Setup · Who Does What</div>
+  <div class="h1" style="font-size:clamp(38px,4.5vw,72px)">THE<br><span class="g">ROLES</span></div>
+  <div class="role-grid">
+    <div class="role-card role-l1">
+      <span class="role-label">Level 1 · The Client</span>
+      <h2>The Product Team</h2>
+      <ul>
+        <li>You built the chatbot — you know it better than anyone</li>
+        <li>You are the client briefing the studio</li>
+        <li>Answer the discovery questions honestly and specifically</li>
+        <li>Demo the chatbot live during the session</li>
+        <li>Review and approve the demo video concept</li>
+        <li>You are being pitched to — you have final say</li>
+      </ul>
+    </div>
+    <div class="role-card role-l2">
+      <span class="role-label">Level 2 · The Studio</span>
+      <h2>Kittivisianwood AI Studio</h2>
+      <ul>
+        <li>You are the multimedia company pitching for the contract</li>
+        <li>Come prepared — you already know what good production looks like</li>
+        <li>Run the discovery session — ask every question on the list</li>
+        <li>Take notes — these become your creative brief</li>
+        <li>Leave with a verbal scope approved by Level 1</li>
+        <li>You win the contract by being the most prepared room</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:16px;font-family:var(--fm);font-size:10px;color:var(--gray);letter-spacing:1px">
+    ▸ This is a real pitch · Level 1 can say no · Level 2 has to earn it
+  </div>
+</div>
+
+<!-- S4 THREE PHASES -->
+<div class="slide bg-navy">
+  <div class="ey">How It Runs</div>
+  <div class="h1" style="font-size:clamp(38px,4.5vw,72px)">THREE<br><span class="g">PHASES</span></div>
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <strong>The Pitch — Level 2 presents to Level 1</strong>
+        <span>Level 2 introduces Kittivisianwood AI Studio. Shows work-in-progress from the brand films. Makes the case: "We are the studio that should make your chatbot demo video. Here's why."</span>
+      </div>
+      <div class="phase-time">15 min</div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <strong>Discovery Session — Level 2 interviews Level 1</strong>
+        <span>Level 2 runs through all 18 discovery questions. Level 1 demos the chatbot live. One Level 2 student asks questions. One takes notes in the discovery form. One watches the product demo.</span>
+      </div>
+      <div class="phase-time">25 min</div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <strong>Scope + Handshake — verbal agreement on what gets made</strong>
+        <span>Level 2 presents a quick verbal scope: duration, tone, features to highlight, format. Level 1 approves or gives feedback. Handshake. Contract awarded. Discovery form submitted.</span>
+      </div>
+      <div class="phase-time">10 min</div>
+    </div>
+  </div>
+  <div style="margin-top:14px;font-family:var(--fm);font-size:10px;color:var(--gray);letter-spacing:1px">
+    ▸ Total: 50 minutes · Then both groups return to their own production tracks
+  </div>
+</div>
+
+<!-- S5 DISCOVERY QUESTIONS — PART 1 -->
+<div class="slide bg-n2">
+  <div class="ey t">Discovery Session · Questions 1–9</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">THE<br><span class="t">DISCOVERY<br>QUESTIONS</span></div>
+  <div class="q-grid">
+    <div class="q-item">
+      <div class="q-num">1</div>
+      <div class="q-text">
+        <strong>The Differentiator</strong>
+        What makes this chatbot different from one that just answers basic questions? What does it know that a general AI doesn't?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">2</div>
+      <div class="q-text">
+        <strong>Safety & Guardrails</strong>
+        How does it respond to inappropriate questions or queries outside its scope? What happens when someone tries to break it?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">3</div>
+      <div class="q-text">
+        <strong>Unique Features</strong>
+        Does it have text-to-voice? Multiple languages? Can it see images (multimodal)? What surprises people?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">4</div>
+      <div class="q-text">
+        <strong>Data Output</strong>
+        Can it output anything beyond text? Maps, charts, tables, downloadable files, links? Show me.
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">5</div>
+      <div class="q-text">
+        <strong>Access & Login</strong>
+        Does it require a login? Is it public-facing or restricted? What does the access journey look like?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">6</div>
+      <div class="q-text">
+        <strong>Admin Dashboard</strong>
+        Does the client have a dashboard? What can they see, configure, or monitor from it?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">7</div>
+      <div class="q-text">
+        <strong>Feedback Loop</strong>
+        Does it securely store conversations for improvement purposes? How does the chatbot get smarter over time?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">8</div>
+      <div class="q-text">
+        <strong>User Privacy</strong>
+        How does it protect the identity of the person asking? Is there anonymity? What data is stored about the user?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">9</div>
+      <div class="q-text">
+        <strong>Intended User</strong>
+        Who is this for — general public, internal staff, or a specific group? This changes everything about how the demo video is shot.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 DISCOVERY QUESTIONS — PART 2 -->
+<div class="slide bg-n2">
+  <div class="ey t">Discovery Session · Questions 10–18</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">MORE<br><span class="t">QUESTIONS</span></div>
+  <div class="q-grid">
+    <div class="q-item">
+      <div class="q-num">10</div>
+      <div class="q-text">
+        <strong>Primary Use Case</strong>
+        What is the ONE thing most users will come to it for? That's the hero moment of the demo video.
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">11</div>
+      <div class="q-text">
+        <strong>The Ideal Interaction</strong>
+        Walk me through a perfect conversation from start to finish. We need to film exactly that.
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">12</div>
+      <div class="q-text">
+        <strong>The Interface</strong>
+        What does it look like? A widget? A standalone page? A WhatsApp integration? We need to know what we're filming.
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">13</div>
+      <div class="q-text">
+        <strong>The Platform</strong>
+        Where does it live — website embed, mobile app, messaging platform? This affects how we frame every shot.
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">14</div>
+      <div class="q-text">
+        <strong>Tone of the Demo</strong>
+        Should the video feel corporate and authoritative, or approachable and educational? Who is in the room watching it?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">15</div>
+      <div class="q-text">
+        <strong>Guardrails for the Video</strong>
+        Are there things it should NOT say or show? Any edge cases the video must avoid demonstrating?
+      </div>
+    </div>
+    <div class="q-item">
+      <div class="q-num">16</div>
+      <div class="q-text">
+        <strong>The Embarrassment Test</strong>
+        What would make the client cringe about this chatbot? This surfaces edge cases that need fixing before filming.
+      </div>
+    </div>
+    <div class="q-item highlight">
+      <div class="q-num">17</div>
+      <div class="q-text">
+        <strong>Personas</strong>
+        Give me 2–3 specific user types — age, technical comfort, goal, and what would make them trust or distrust an AI tool. A 55-year-old civil servant is not the same user as a 22-year-old entrepreneur.
+      </div>
+    </div>
+    <div class="q-item highlight">
+      <div class="q-num">18</div>
+      <div class="q-text">
+        <strong>Empathy Mapping</strong>
+        For your primary user — what are they thinking, feeling, saying, and doing when they arrive? What do they fear? What does success feel like for them?
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S7 EMPATHY MAP EXPLAINED -->
+<div class="slide bg-p">
+  <div class="ey p">Question 18 · Deep Dive</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">THE<br><span class="p">EMPATHY<br>MAP</span></div>
+  <div class="two" style="max-width:980px;align-items:start">
+    <div>
+      <div class="body" style="margin-bottom:16px">
+        Before you can film a demo video that resonates, you need to know who you're talking to and <strong>what is going on in their head</strong> when they open the chatbot.<br><br>
+        The empathy map is not a technical question. It's a human question.
+      </div>
+      <div class="card p">
+        <h3 class="p">Why this changes the video</h3>
+        <p>A user who is <em>frustrated after being on hold for 40 minutes</em> needs the chatbot demo to feel fast, reassuring, and competent.<br><br>
+        A user who is <em>skeptical of AI</em> needs the demo to feel transparent and trustworthy — not flashy.<br><br>
+        Same product. Completely different video.</p>
+      </div>
+    </div>
+    <div class="empathy">
+      <div class="emp-quad emp-think">
+        <h4>💭 Thinking</h4>
+        <ul>
+          <li>Is this secure?</li>
+          <li>Will it actually understand me?</li>
+          <li>What happens to my data?</li>
+          <li>Is this faster than calling?</li>
+        </ul>
+      </div>
+      <div class="emp-quad emp-feel">
+        <h4>❤️ Feeling</h4>
+        <ul>
+          <li>Skeptical — AI feels impersonal</li>
+          <li>Anxious about privacy</li>
+          <li>Relieved if it works fast</li>
+          <li>Frustrated if it doesn't understand</li>
+        </ul>
+      </div>
+      <div class="emp-quad emp-say">
+        <h4>💬 Saying / Typing</h4>
+        <ul>
+          <li>"How do I file my return?"</li>
+          <li>"What documents do I need?"</li>
+          <li>"Can I speak to a human?"</li>
+          <li>"Is this information correct?"</li>
+        </ul>
+      </div>
+      <div class="emp-quad emp-do">
+        <h4>🖐 Doing</h4>
+        <ul>
+          <li>On phone at lunch — one hand</li>
+          <li>At a desk — has time to read</li>
+          <li>Trying after hours — no human available</li>
+          <li>Comparing with a Google search</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S8 PERSONAS EXPLAINED -->
+<div class="slide bg-t">
+  <div class="ey t">Question 17 · Deep Dive</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">WHO IS<br><span class="t">THE USER?</span></div>
+  <div class="two" style="max-width:980px">
+    <div>
+      <div class="body" style="margin-bottom:18px">
+        A persona is not a demographic.<br>
+        It's a <strong>specific human with a specific goal on a specific day.</strong><br><br>
+        Level 2 needs 2–3 personas from Level 1 before they can write a single line of demo video narration.
+      </div>
+      <div class="card t">
+        <h3 class="t">The persona formula</h3>
+        <ul>
+          <li><strong>Name + age + role</strong> — make them real</li>
+          <li><strong>Technical comfort</strong> — 1 to 5 (1 = never used AI, 5 = uses it daily)</li>
+          <li><strong>Their goal</strong> — what they came to do</li>
+          <li><strong>Their fear</strong> — what would make them close the tab</li>
+          <li><strong>Their win</strong> — what does success look like for them</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card g" style="margin-bottom:10px">
+        <h3 class="g">Example persona — IRD Grenada</h3>
+        <ul>
+          <li><strong>Margaret, 52, Senior Accounts Clerk</strong></li>
+          <li>Technical comfort: 2/5 — uses WhatsApp, suspicious of AI</li>
+          <li>Goal: find out the deadline for PAYE submissions without calling</li>
+          <li>Fear: giving wrong information to her department because the AI was wrong</li>
+          <li>Win: gets the exact answer with the official form number in under 30 seconds</li>
+        </ul>
+      </div>
+      <div class="card c">
+        <h3 class="c">Why this matters for the video</h3>
+        <p>If Margaret is the primary user, the demo video:<br><br>
+        — Uses plain language, not tech jargon<br>
+        — Shows the chatbot being specific and sourced<br>
+        — Demonstrates speed clearly<br>
+        — Ends with a moment of trust, not just a result</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S9 THE DELIVERABLE -->
+<div class="slide bg-dark">
+  <div class="ey g">What Gets Made</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">THE<br><span class="g">DEMO<br>VIDEO</span></div>
+  <div class="two" style="max-width:980px">
+    <div>
+      <div class="body" style="margin-bottom:18px">
+        The demo video is a <strong>separate deliverable</strong> from the brand film.<br><br>
+        Different purpose. Different length. Different format.<br>
+        But the same production quality — same visual language, same studio.
+      </div>
+      <div class="card g">
+        <h3 class="g">Demo video specs</h3>
+        <ul>
+          <li><strong>Duration:</strong> 60–90 seconds</li>
+          <li><strong>Format:</strong> screen recording of chatbot in action + VO narration</li>
+          <li><strong>Structure:</strong> problem → chatbot → solution → call to action</li>
+          <li><strong>Tone:</strong> determined by the empathy map</li>
+          <li><strong>Visual style:</strong> matches the brand film — same language</li>
+          <li><strong>End card:</strong> how to access the chatbot</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card t" style="margin-bottom:10px">
+        <h3 class="t">Why 60–90 seconds</h3>
+        <p>Long enough to show 2–3 features properly.<br>
+        Short enough to hold attention at a client presentation.<br>
+        Short enough to post on LinkedIn or embed on a website.<br><br>
+        The brand film tells the story. The demo video shows the product.</p>
+      </div>
+      <div class="card c" style="margin-bottom:10px">
+        <h3 class="c">Credit efficiency</h3>
+        <p>A demo video uses significantly fewer Director credits than a brand film — it's shorter, and relies partly on screen recording rather than full AI generation.<br><br>
+        Level 2 can produce both deliverables without depleting their credit pool.</p>
+      </div>
+      <div class="card p">
+        <h3 class="p">At the premiere</h3>
+        <p>Both deliverables presented together to the client.<br>
+        Brand film first. Demo video second.<br>
+        One studio. Complete package.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S10 THE DISCOVERY FORM -->
+<div class="slide bg-n2">
+  <div class="ey t">The Platform</div>
+  <div class="h1" style="font-size:clamp(36px,4.2vw,64px)">TWO<br><span class="t">URLS.<br>ONE FLOW.</span></div>
+  <div class="two" style="max-width:980px">
+    <div>
+      <div class="body" style="margin-bottom:20px">
+        After the discovery session, Level 1 submits their answers online.<br><br>
+        Level 2 reads those answers — organised by client — to inform their demo video production.<br><br>
+        No paper. No screenshots. No WhatsApp chains.<br>
+        <strong>Everything in one place.</strong>
+      </div>
+      <div class="card t" style="margin-bottom:12px">
+        <h3 class="t">Level 1 — Submit Discovery Answers</h3>
+        <ul>
+          <li>Client / organisation name</li>
+          <li>Country and team lead name</li>
+          <li>Answers to all 18 discovery questions</li>
+          <li>Submit once per client</li>
+        </ul>
+      </div>
+      <div class="card g">
+        <h3 class="g">Level 2 — Read the Responses</h3>
+        <ul>
+          <li>Select a client badge to view their full discovery answers</li>
+          <li>One badge per Level 1 submission — auto-updates live</li>
+          <li>Read the answers and use them to inform the demo video</li>
+          <li>No form to fill — read only</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+      <div>
+        <div class="url-label">Level 1 submits here</div>
+        <a href="https://eccul2test.tekii.org/discovery" target="_blank" class="url-box" style="display:block;text-decoration:none;transition:all .2s" onmouseover="this.style.background='rgba(0,201,177,.15)'" onmouseout="this.style.background='transparent'">
+          eccul2test.tekii.org/discovery ↗
+        </a>
+      </div>
+      <div>
+        <div class="url-label">Level 2 reads responses here</div>
+        <a href="https://eccul2test.tekii.org/responses" target="_blank" class="url-box" style="display:block;text-decoration:none;color:var(--gold);border-color:rgba(240,165,0,.3);transition:all .2s" onmouseover="this.style.background='rgba(240,165,0,.15)'" onmouseout="this.style.background='transparent'">
+          eccul2test.tekii.org/responses ↗
+        </a>
+      </div>
+      <div class="card c">
+        <h3 class="c">How it works live</h3>
+        <p>Level 1 submits during or after the discovery session.<br><br>
+        Level 2 opens the responses page — their client's badge appears automatically within seconds.<br><br>
+        Click the badge. Read the answers. Start building.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S11 CLOSE -->
+<div class="slide bg-dark">
+  <div style="width:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;height:100%;text-align:center">
+    <div class="ey" style="text-align:center">Cross-Pollination Initiative</div>
+    <div class="h1" style="font-size:clamp(48px,7vw,100px);text-align:center;line-height:.86">
+      ONE CAMP.<br>ONE <span class="g">CLIENT.</span><br>ONE PACKAGE.
+    </div>
+    <div class="body" style="text-align:center;max-width:600px;margin:22px auto">
+      Level 1 built the product.<br>
+      Level 2 builds the story.<br><br>
+      The client gets a chatbot, a brand film, and a demo video —<br>
+      all from the same studio, all at the same standard.<br><br>
+      <strong>This has never been done before.</strong>
+    </div>
+    <div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <span class="pill t">Level 1</span>
+      <span class="pill g">Level 2</span>
+      <span class="pill c">Discovery</span>
+      <span class="pill p">Empathy Map</span>
+      <span class="pill gr">Personas</span>
+    </div>
+    <div style="margin-top:28px;font-family:var(--fm);font-size:10px;color:var(--gray);letter-spacing:3px">
+      KITTIVISIANWOOD AI STUDIO · MULTIMEDIA DIVISION · 2026
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="ind">Cross-Pollination · Day 11</div>
+<div class="prog" id="prog"></div>
+<div class="controls">
+  <button class="btn" onclick="prev()">← PREV</button>
+  <span class="ctr" id="ctr">1 / 11</span>
+  <button class="btn" onclick="next()">NEXT →</button>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0;
+function show(n){
+  slides[cur].classList.remove('active');
+  cur=(n+total)%total;
+  slides[cur].classList.add('active');
+  document.getElementById('ctr').textContent=`${cur+1} / ${total}`;
+  document.getElementById('prog').style.width=`${(cur+1)/total*100}%`;
+}
+function next(){show(cur+1)}
+function prev(){show(cur-1)}
+document.addEventListener('keydown',e=>{
+  if([' ','ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();next()}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev()}
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=tx-e.changedTouches[0].clientX;
+  if(Math.abs(dx)>50) dx>0?next():prev();
+});
+show(0);
+</script>
+</body>
+</html>
